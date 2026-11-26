@@ -1,0 +1,45 @@
+Task 1: JSON API Route
+Create a Flask application with an /api route. When this route is accessed, it should return a JSON list. The data should be stored in a backend file, read from it, and sent as a response
+
+How it works
+•	data.json is the backend file. It holds a list of items.
+•	app.py reads that file every time /api is opened and sends the contents back as JSON.
+•	If the file is missing or has invalid JSON, the route returns a clear error message instead of crashing.
+
+File1: app.py 👇
+import json, os
+from flask import Flask, jsonify
+app = Flask(__name__)
+
+# Build the path relative to this file, so it works from any directory
+DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")
+
+def read_data():
+    """Read the list of items from the backend JSON file."""
+    with open(DATA_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+@app.route("/api")
+def api():
+    try:
+        data = read_data()
+        except FileNotFoundError:
+        return jsonify({"error": "data.json not found"}), 500
+    except json.JSONDecodeError:
+        return jsonify({"error": "data.json contains invalid JSON"}), 500
+    return jsonify(data)
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
+File2: data.json👇
+[
+  {"id": 1, "name": "Theresa", "skill": "AWS"},
+  {"id": 2, "name": "Priya", "skill": "Linux"},
+  {"id": 3, "name": "Beth", "skill": "Docker"}
+]
+
+
+
+Task 2: Frontend Form with MongoDB Atlas
+2.	Create a form on the frontend that, when submitted, inserts data into MongoDB Atlas.
+3.	On success: the user should be redirected to another page displaying the message “Data submitted successfully”.
