@@ -38,8 +38,137 @@ File2: data.json👇
   {"id": 3, "name": "Beth", "skill": "Docker"}
 ]
 
-
+___________________________________________________________________________________________________________________________________________
 
 Task 2: Frontend Form with MongoDB Atlas
 2.	Create a form on the frontend that, when submitted, inserts data into MongoDB Atlas.
 3.	On success: the user should be redirected to another page displaying the message “Data submitted successfully”.
+4.	On error: display the error on the same page without redirection.
+
+File1: app.py👇
+import os
+from dotenv import load_dotenv
+from flask import Flask, redirect, render_template, request, url_for
+from pymongo import MongoClient
+from pymongo.errors import PyMongoError
+load_dotenv()  # reads MONGO_URI from the .env file
+app = Flask(__name__)
+MONGO_URI = os.getenv("MONGO_URI")
+DB_NAME = os.getenv("DB_NAME", "formdb")
+COLLECTION_NAME = os.getenv("COLLECTION_NAME", "submissions")
+# serverSelectionTimeoutMS makes connection problems fail fast (5 s)
+# so the error shows on the page instead of the browser hanging.
+client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000) if MONGO_URI else None
+@app.route("/", methods=["GET", "POST"])
+def form():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip()
+        message = request.form.get("message", "").strip()
+        values = {"name": name, "email": email, "message": message}
+        # Basic validation
+        if not name or not email or not message:
+            return render_template(
+                "form.html", error="All fields are required.", values=values
+            )
+        if "@" not in email:
+            return render_template(
+                "form.html", error="Please enter a valid email address.", values=values
+            )
+        try:
+            if client is None:
+                raise RuntimeError("MONGO_URI is not set. Check your .env file.")
+
+            client[DB_NAME][COLLECTION_NAME].insert_one(values)
+
+        except PyMongoError as e:
+            # Database/connection errors: show on the same page, no redirect
+            return render_template(
+                "form.html", error=f"Database error: {e}", values=values
+            )
+        except Exception as e:
+            return render_template("form.html", error=str(e), values=values)
+        # Success: redirect to the success page
+        return redirect(url_for("success"))
+    return render_template("form.html", error=None, values={})
+@app.route("/success")
+def success():
+    return render_template("success.html")
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
+
+File2: .env 👇
+
+MONGO_URI=mongodb+srv://Diablo:Diablo123@cluster-jackal.jyxvnc5.mongodb.net/?compressors=zlib
+DB_NAME=formdb
+COLLECTION_NAME=submissions
+
+
+Files1: inside the templates Folder 👇
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Form</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 40px 16px; }
+    .card { max-width: 440px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    h1 { margin-top: 0; font-size: 22px; }
+    label { display: block; margin: 14px 0 6px; font-weight: bold; font-size: 14px; }
+    input, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+    textarea { resize: vertical; min-height: 100px; }
+    button { margin-top: 18px; width: 100%; padding: 12px; background: #2563eb; color: #fff; border: 0; border-radius: 6px; font-size: 15px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .error { background: #fee2e2; color: #991b1b; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; font-size: 14px; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Contact Form</h1>
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" value="{{ values.get('name', '') }}" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" required>
+
+      <label for="message">Message</label>
+      <textarea id="message" name="message" required>{{ values.get('message', '') }}</textarea>
+
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+</body>
+</html>
+
+
+File2: Inside the templates Folder 👇
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Success</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 40px 16px; }
+    .card { max-width: 440px; margin: 0 auto; background: #fff; padding: 36px 28px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); text-align: center; }
+    h1 { color: #166534; font-size: 22px; margin: 0 0 18px; }
+    a { color: #2563eb; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Data submitted successfully</h1>
+    <a href="/">Submit another response</a>
+  </div>
+</body>
+</html>
