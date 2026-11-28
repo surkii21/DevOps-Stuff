@@ -106,7 +106,7 @@ DB_NAME=formdb
 COLLECTION_NAME=submissions
 
 
-Files1: inside the templates Folder 👇
+Files1:form.html>>inside the templates Folder 👇
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -150,7 +150,7 @@ Files1: inside the templates Folder 👇
 </html>
 
 
-File2: Inside the templates Folder 👇
+File2:success.html>>Inside the templates Folder 👇
 
 <!DOCTYPE html>
 <html lang="en">
