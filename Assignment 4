@@ -1,0 +1,118 @@
+Task 1.1: Create the GitHub repository
+1.	Log in to github.com and click + → New repository.
+2.	Enter a name, for example Local_server.
+3.	Choose Public or Private.
+4.	Tick Add a README file. This creates the main branch, which you need later.
+5.	Click Create repository.
+
+Task 1.2: Clone the repository with SSH
+1.On the repo page, click Code → SSH and copy the link. Then:
+2.Go to bash and past this: 👇
+>>git clone git@github.com:surkii21/local_server.git
+>>cd local_server
+
+Task 1.3: Create a branch named after your username
+>>git branch Suraj
+Task 1.4-5: Add your Flask project files
+>>git switch -c Suraj
+>>mkdir Flask_With_JSON
+>>cd Flask_with_JSON
+>>touch app.py
+>>touch data.json
+>>git add .
+>>git commit -m "Add new project"
+>> git push --set-upstream origin Suraj
+>>git switch main
+>>git merge Suraj
+>> git push origin main
+
+
+Task 2.6: Create the new branch
+Start from an up-to-date main:
+>>git switch main
+>>git pull origin main
+>>git switch -c Flask_newBranch
+>>git add data.json
+Add This New Data: {"id": 4, "name": "Clare", "skill": "Admin"}
+>>git commit -m “Adding new data in json File”
+>> git push –-set-upstream origin Flask_newBranch
+>>git switch main
+>>git merge Flask_newBranch
+>>git push origin main
+
+
+Task 3.11: Create both branches from main
+>>git switch main
+>>git pull origin main
+>>git switch -c master_1
+>>git push –-set-upstream origin master_1
+>>git checkout main
+>>git checkout -b master_2
+>>git push -u origin master_2
+
+
+Task 3.12: master_1, the To-Do page
+>>git switch master_1
+1.	Add templates/todo.html.
+2.	In app.py, add this after the success() function:
+>>git add .
+>>git commit -m “adding todo file in frontend”
+>>git push –-set-upstream origin master_1
+
+Task 3.13: master_2, the backend route
+>>git switch master_2
+>>git add .
+>>git commit -m “This is the Master_2 for the Backend”
+>>git push –-set-upstream origin master_2
+>>git switch main
+>>git merge origin main
+
+
+Task 15 and 16: Add the three fields, one commit each
+>>git switch master_1
+>>git status
+Commit 1: Item ID. Add this inside the form, after the description box and before the button:
+Inside the todo.html file
+<label for="itemId">Item ID</label>
+<input type="text" id="itemId" name="itemId" required>
+>>git add templates/todo.html
+>>git commit -m "Add Item ID field to To-Do form"
+Commit 2: Item UUID. Add it after the Item ID input:
+todo.html
+<label for="itemUuid">Item UUID</label>
+<input type="text" id="itemUuid" name="itemUuid" required>
+>>git add templates/todo.html
+>>git commit -m "Add Item UUID field to To-Do form"
+Commit 3: Item Hash. Add it after the UUID input:
+todo.html
+<label for="itemHash">Item Hash</label>
+<input type="text" id="itemHash" name="itemHash" required>
+>>git add templates/todo.html
+>>git commit -m "Add Item Hash field to To-Do form"
+
+
+
+
+Task 17: Merge master_1 into main
+>>git checkout main
+>>git pull origin main
+>>git merge master_1 -m "Merge master_1 into main"
+Task 18: Reset main to the Item ID commit
+>>git reset --soft 
+>>git status
+Re-commit and merge:
+>>git commit -m "Re-commit changes after soft reset to Item ID commit"
+>>git merge master_1 -m "Merge master_1 into main again"
+Two things to understand here:
+👉The files still contain all three fields. --soft only rolls back the history, not the files. The three changes are now one combined commit.
+👉That combined commit also contains the master_2 backend changes, because they were part of the staged work. Your app still works.
+The second merge works without conflict because both sides made identical changes.
+Task 19: Rebase master_1 onto main
+>>git rebase main master_1
+This means: switch to master_1 and replay its commits on top of main. Since main already contains all three master_1 commits through the merge, Git simply moves master_1 forward to match main. Check:
+>>git log --oneline --graph --all
+Important: do not skip the second merge in Task 18. Without it, the rebase would replay the UUID and Hash commits onto code that already has those changes. Git would drop them as empty, and you'd lose the individual commits.
+Pushing
+The reset rewrote the history of main, so a normal push will be rejected. Use:
+>>git push --force-with-lease origin main
+>>git push origin master_1
