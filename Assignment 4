@@ -27,7 +27,8 @@ Task 1.4-5: Add your Flask project files
 >> git push origin main
 
 =================================================================================================
-Task 2.6: Create the new branch
+
+Task 2.6-10: Create the new branch
 Start from an up-to-date main:
 >>git switch main
 >>git pull origin main
@@ -40,6 +41,7 @@ Add This New Data: {"id": 4, "name": "Clare", "skill": "Admin"}
 >>git merge Flask_newBranch
 >>git push origin main
 
+=================================================================================================
 
 Task 3.11: Create both branches from main
 >>git switch main
@@ -59,7 +61,7 @@ Task 3.12: master_1, the To-Do page
 >>git commit -m “adding todo file in frontend”
 >>git push –-set-upstream origin master_1
 
-Task 3.13: master_2, the backend route
+Task 3.13,14: master_2, the backend route
 >>git switch master_2
 >>git add .
 >>git commit -m “This is the Master_2 for the Backend”
@@ -67,8 +69,9 @@ Task 3.13: master_2, the backend route
 >>git switch main
 >>git merge origin main
 
+===================================================================================================
 
-Task 15 and 16: Add the three fields, one commit each
+Task 4.15 and 16: Add the three fields, one commit each
 >>git switch master_1
 >>git status
 Commit 1: Item ID. Add this inside the form, after the description box and before the button:
@@ -91,13 +94,12 @@ todo.html
 >>git commit -m "Add Item Hash field to To-Do form"
 
 
-
-
-Task 17: Merge master_1 into main
+Task 4.17: Merge master_1 into main
 >>git checkout main
 >>git pull origin main
 >>git merge master_1 -m "Merge master_1 into main"
-Task 18: Reset main to the Item ID commit
+
+Task 4.18: Reset main to the Item ID commit
 >>git reset --soft 
 >>git status
 Re-commit and merge:
@@ -107,7 +109,8 @@ Two things to understand here:
 👉The files still contain all three fields. --soft only rolls back the history, not the files. The three changes are now one combined commit.
 👉That combined commit also contains the master_2 backend changes, because they were part of the staged work. Your app still works.
 The second merge works without conflict because both sides made identical changes.
-Task 19: Rebase master_1 onto main
+
+Task 4.19: Rebase master_1 onto main
 >>git rebase main master_1
 This means: switch to master_1 and replay its commits on top of main. Since main already contains all three master_1 commits through the merge, Git simply moves master_1 forward to match main. Check:
 >>git log --oneline --graph --all
