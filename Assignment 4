@@ -26,7 +26,7 @@ Task 1.4-5: Add your Flask project files
 >>git merge Suraj
 >> git push origin main
 
-
+=================================================================================================
 Task 2.6: Create the new branch
 Start from an up-to-date main:
 >>git switch main
