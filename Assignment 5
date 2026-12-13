@@ -1,0 +1,128 @@
+
+
+1. Frontend With Express
+Create an Express server that serves an HTML form. The form's action points to the Flask backend.
+
+html
+<form action="http://localhost:5000/submit" method="POST">
+  <input type="text" name="name" required>
+  <input type="email" name="email" required>
+  <button type="submit">Submit</button>
+</form>
+The Express server only needs to serve static files:
+
+js
+const express = require("express");
+const app = express();
+
+app.use(express.static("public"));
+
+app.listen(3000, () => console.log("Frontend running on port 3000"));
+Because the browser runs on your host machine, localhost:5000 reaches the published Flask container port.
+
+
+
+2. Flask Backend
+Flask receives the form data using request.form, processes it, and returns a response.
+
+python
+from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route("/submit", methods=["POST"])
+def submit():
+    name = request.form["name"]
+    email = request.form["email"]
+    return render_template("result.html", name=name, email=email)
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+Binding to 0.0.0.0 is important inside Docker so the container accepts external connections.
+
+If you use JavaScript fetch() instead of a normal form submission, add flask-cors and enable CORS for the frontend origin.
+
+
+3. Dockerfiles
+Each service needs its own Dockerfile. A Dockerfile defines the base image, working directory, dependencies, exposed port, and startup command.
+
+Frontend Dockerfile
+
+dockerfile
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 3000
+CMD ["node", "server.js"]
+Backend Dockerfile
+
+dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 5000
+CMD ["python", "app.py"]
+A .dockerignore file in each folder should exclude node_modules, .git, and cache files so the build context stays small.
+
+
+4. Docker Compose
+Compose runs both containers on the same default network, so they can communicate using their service names.
+
+yaml
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+Start both services with:
+
+bash
+docker compose up --build
+The frontend is available at http://localhost:3000, and Flask at http://localhost:5000.
+
+
+5. Push Images to Docker Hub
+Log in, build and tag each image, then push:
+
+bash
+docker login
+docker build -t yourusername/express-frontend:v1 ./frontend
+docker build -t yourusername/flask-backend:v1 ./backend
+docker push yourusername/express-frontend:v1
+docker push yourusername/flask-backend:v1
+Use the same image names in docker-compose.yaml if you want Compose to pull from Docker Hub instead of building locally.
+
+
+6. Push Code to GitHub
+Create a .gitignore before committing:
+
+text
+node_modules/
+.vscode/
+__pycache__/
+*.pyc
+.env
+venv/
+Then initialize and push:
+
+bash
+git init
+git add .
+git commit -m "Express frontend and Flask backend with Docker"
+git branch -M main
+git remote add origin https://github.com/surkii21/fatching_data_from_frontend
+git push -u origin main
+The key idea is separation of concerns:
+Express serves the form, Flask processes the submission, and Docker Compose places both containers on one network 
+while publishing only the ports the browser needs.
